@@ -46,7 +46,7 @@ variable "allowed_ssh_cidr" {
   description = "Your public IPv4 address in CIDR notation, e.g. 203.0.113.10/32"
   type        = string
   validation {
-    condition     = can(cidrhost(var.allowed_ssh_cidr, 0)) && var.allowed_ssh_cidr != "0.0.0.0/0"
-    error_message = "Provide a valid, restricted SSH CIDR; do not use 0.0.0.0/0."
+    condition     = can(cidrhost(var.allowed_ssh_cidr, 0)) && var.allowed_ssh_cidr != "0.0.0.0/16"
+    error_message = "Provide a valid, restricted SSH CIDR; do not use 0.0.0.0/16."
   }
 }

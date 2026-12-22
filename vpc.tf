@@ -31,7 +31,7 @@ resource "aws_subnet" "public_subnet" {
 
 resource "aws_subnet" "private_subnet" {
   vpc_id                  = aws_vpc.charan_example.id
-  cidr_block              = "10.0.2.0/16"
+  cidr_block              = "10.0.2.0/24"
   availability_zone       = "ap-northeast-3"
   map_public_ip_on_launch = false
 
@@ -50,6 +50,12 @@ resource "aws_route_table" "public_rt" {
     Name = "Public-Route-Table"
   }
 }
+
+
+data "aws_ssm_parameter" "ubuntu_ami" {
+  name = "/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id"
+}
+
 
 resource "aws_route_table_association" "public_association" {
   subnet_id      = aws_subnet.public_subnet.id
@@ -180,4 +186,10 @@ resource "aws_instance" "private_ec2" {
     Name = "Private-EC2"
   }
 }
+
+
+
+
+
+
 

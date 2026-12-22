@@ -10,28 +10,28 @@ terraform {
 # 1. AWS PROVIDER
  
 provider "aws" {
-  region = "ca-west-1"
+  region = "ap-northeast-3"
 }
  
 # 2. VPC
  
-resource "aws_vpc" "sai_abhi" {
+resource "aws_vpc" "Charan" {
   cidr_block           = "10.0.0.0/16"
   instance_tenancy     = "default"
   enable_dns_support   = true
   enable_dns_hostnames = true
  
   tags = {
-    Name = "sai_abhi"
+    Name = "Charan"
   }
 }
  
 # 3. PUBLIC SUBNET
  
 resource "aws_subnet" "public_subnet" {
-  vpc_id                  = aws_vpc.sai_abhi.id
+  vpc_id                  = aws_vpc.Charan.id
   cidr_block              = "10.0.1.0/24"
-  availability_zone       = "ca-west-1a"
+  availability_zone       = "ap-northeast-3a"
   map_public_ip_on_launch = true
  
   tags = {
@@ -42,9 +42,9 @@ resource "aws_subnet" "public_subnet" {
 # 4. PRIVATE SUBNET
  
 resource "aws_subnet" "private_subnet" {
-  vpc_id                  = aws_vpc.sai_abhi.id
+  vpc_id                  = aws_vpc.charan.id
   cidr_block              = "10.0.2.0/24"
-  availability_zone       = "ca-west-1a"
+  availability_zone       = "ap-northeast-3a"
   map_public_ip_on_launch = false
  
   tags = {
@@ -55,7 +55,7 @@ resource "aws_subnet" "private_subnet" {
 # 5. INTERNET GATEWAY
  
 resource "aws_internet_gateway" "igw" {
-  vpc_id = aws_vpc.sai_abhi.id
+  vpc_id = aws_vpc.Charan.id
  
   tags = {
     Name = "My-IGW"
@@ -65,7 +65,7 @@ resource "aws_internet_gateway" "igw" {
 # 6. PUBLIC ROUTE TABLE
  
 resource "aws_route_table" "public_rt" {
-  vpc_id = aws_vpc.sai_abhi.id
+  vpc_id = aws_vpc.Charan.id
  
   route {
     cidr_block = "0.0.0.0/0"
@@ -112,7 +112,7 @@ resource "aws_nat_gateway" "nat" {
 # 10. PRIVATE ROUTE TABLE
  
 resource "aws_route_table" "private_rt" {
-  vpc_id = aws_vpc.sai_abhi.id
+  vpc_id = aws_vpc.Charan.id
  
   route {
     cidr_block     = "0.0.0.0/0"
@@ -133,20 +133,16 @@ resource "aws_route_table_association" "private_assoc" {
  
 # 12. AMAZON LINUX 2023 AMI
  
-data "aws_ami" "amazon_linux" {
+data "aws_ami" "ubuntu" {
   most_recent = true
-  owners      = ["amazon"]
- 
+
+  owners = ["099720109477"]
+
   filter {
     name   = "name"
-    values = ["al2023-ami-2023.*-kernel-6.1-x86_64"]
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
   }
- 
-  filter {
-    name   = "architecture"
-    values = ["x86_64"]
-  }
- 
+
   filter {
     name   = "virtualization-type"
     values = ["hvm"]
@@ -158,7 +154,7 @@ data "aws_ami" "amazon_linux" {
 resource "aws_security_group" "public_sg" {
   name        = "public-ec2-sg"
   description = "Security group for public EC2"
-  vpc_id      = aws_vpc.sai_abhi.id
+  vpc_id      = aws_vpc.Charan.id
  
   egress {
     from_port   = 0
@@ -177,7 +173,7 @@ resource "aws_security_group" "public_sg" {
 resource "aws_security_group" "private_sg" {
   name        = "private-ec2-sg"
   description = "Security group for private EC2"
-  vpc_id      = aws_vpc.sai_abhi.id
+  vpc_id      = aws_vpc.Charan.id
  
   ingress {
     description     = "SSH from public EC2"
@@ -202,35 +198,37 @@ resource "aws_security_group" "private_sg" {
 # 15. PUBLIC EC2 INSTANCE
  
 resource "aws_instance" "public_ec2" {
-  ami                         = data.aws_ami.amazon_linux.id
+  ami                         = data.aws_ami.ubuntu.id
   instance_type               = "t3.micro"
   subnet_id                   = aws_subnet.public_subnet.id
   vpc_security_group_ids      = [aws_security_group.public_sg.id]
   associate_public_ip_address = true
- 
+  key_name                    = "v6.0.46"
+
   tags = {
-    Name = "Public-EC2"
+    Name = "Public-Ubuntu-EC2"
   }
 }
  
 # 16. PRIVATE EC2 INSTANCE
  
 resource "aws_instance" "private_ec2" {
-  ami                         = data.aws_ami.amazon_linux.id
+  ami                         = data.aws_ami.ubuntu.id
   instance_type               = "t3.micro"
   subnet_id                   = aws_subnet.private_subnet.id
   vpc_security_group_ids      = [aws_security_group.private_sg.id]
   associate_public_ip_address = false
- 
+  key_name                    = "v6.0.48"
+
   tags = {
-    Name = "Private-EC2"
+    Name = "Private-Ubuntu-EC2"
   }
 }
  
 # 17. OUTPUTS
  
 output "vpc_id" {
-  value = aws_vpc.sai_abhi.id
+  value = aws_vpc.Charan.id
 }
  
 output "public_subnet_id" {
